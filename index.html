@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Генеалогическое древо прямых предков — Максим Евгеньевич Болонов</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root {
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --ink: #1e2426;
+  --muted: #5d666a;
+  --line: #9aa7ad;
+  --accent: #0f5c57;
+  --ok: #266b3c;
+  --fam: #2c5a8a;
+  --hyp: #a16714;
+  --border: #d9d5cc;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 12px/1.35 var(--sans);
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background: #ffffffeb;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+header h1 {
+  margin: 0;
+  font: 600 15px/1.2 var(--serif);
+  color: var(--ink);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lg i {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+.lg.ok i { border-left: 3px solid var(--ok); }
+.lg.fam i { border-left: 3px solid var(--fam); }
+.lg.hyp i { border-left: 3px dashed var(--hyp); background: #fffcf5; }
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.controls button {
+  padding: 4px 8px;
+  font: 600 11px/1.2 var(--sans);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.controls button:hover { border-color: var(--accent); color: var(--accent); }
+.controls button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.canvas-wrap {
+  width: 100%;
+  overflow: auto;
+  padding: 18px 20px 36px;
+}
+#tree-root {
+  transform-origin: top left;
+  display: inline-block;
+}
+
+/* Horizontal Left-to-Right Pedigree Tree */
+.node {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.parents {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  margin-left: 16px;
+}
+.parents::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  width: 16px;
+  border-top: 1.5px solid var(--line);
+}
+.branch {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+  padding: 3px 0 3px 16px;
+}
+.branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 16px;
+  border-top: 1.5px solid var(--line);
+}
+.branch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid var(--line);
+}
+.branch:first-child::after { top: 50%; }
+.branch:last-child::after { bottom: 50%; }
+.branch:only-child::after { display: none; }
+
+/* Compact Person Card */
+.card {
+  width: 205px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--fam);
+  border-radius: 5px;
+  padding: 5px 7px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.card.ok { border-left-color: var(--ok); }
+.card.fam { border-left-color: var(--fam); }
+.card.hyp {
+  border-left: 3px dashed var(--hyp);
+  background: #fffdf7;
+}
+.card.root {
+  border-left: 4px solid var(--accent);
+  background: #f0f8f7;
+}
+.meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 9.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+.badge {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 0 4px;
+  border-radius: 3px;
+  text-transform: none;
+}
+.badge.hyp { background: #faeccb; color: #784b0a; }
+.name {
+  font: 600 12px/1.22 var(--serif);
+  color: var(--ink);
+  margin: 1px 0 2px;
+}
+.dates {
+  font-size: 10.5px;
+  color: #394246;
+  font-variant-numeric: tabular-nums;
+}
+.place {
+  font-size: 10.5px;
+  margin-top: 1px;
+}
+.place a {
+  color: #165e58;
+  text-decoration: none;
+}
+.place a:hover { text-decoration: underline; }
+.docs {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px dotted #e2dfd7;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.docs a {
+  color: #8b2d32;
+  text-decoration: none;
+}
+.docs a:hover { text-decoration: underline; }
+
+.hide-hyp .branch.is-hyp,
+.hide-hyp .parents.all-hyp {
+  display: none;
+}
+.hide-hyp .parents.has-visible-one::before {
+  /* keep connector clean */
+}
+
+@media print {
+  header { position: static; border-bottom: 1px solid #999; }
+  .controls { display: none; }
+  body { background: #fff; }
+  .canvas-wrap { overflow: visible; padding: 6px; }
+}
+.map-section {
+  max-width: 1240px;
+  margin: 0 auto 36px;
+  padding: 0 20px;
+}
+.map-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+.map-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #faf9f6;
+}
+.map-head h2 {
+  margin: 0;
+  font: 600 16px/1.2 var(--serif);
+}
+.map-scales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.scale-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.grad-green {
+  width: 78px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a5d6a7, #2e7d32, #0a3d14);
+  border: 1px solid #8aa08b;
+}
+.grad-red {
+  width: 78px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f48fb1, #c62828, #6e0014);
+  border: 1px solid #b57e8a;
+}
+.map-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+}
+.map-links a {
+  padding: 4px 9px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: #fff;
+}
+.map-links a:hover {
+  background: var(--accent);
+  color: #fff;
+}
+#birth-map {
+  width: 100%;
+  height: 520px;
+  background: #e9eef2;
+}
+.pin-label {
+  background: #ffffffeb;
+  border: 1px solid #999;
+  border-radius: 3px;
+  padding: 0 3px;
+  font: 600 10px/1.25 var(--sans);
+  color: #1e2426;
+  white-space: nowrap;
+}
+.map-btn-nav {
+  padding: 4px 9px;
+  font: 600 11px/1.2 var(--sans);
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  text-decoration: none;
+}
+.map-btn-nav:hover { opacity: .9; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Древо прямых предков · Максим Евгеньевич Болонов (8 поколений)</h1>
+  <div class="legend">
+    <span class="lg ok"><i></i>Подтверждено архивом</span>
+    <span class="lg fam"><i></i>Семейные сведения</span>
+    <span class="lg hyp"><i></i>Вероятная линия / гипотеза</span>
+    <span>📍 — Google Карты</span>
+    <span>Ссылки — Яндекс.Архив / Подвиг народа / РГБ</span>
+  </div>
+  <div class="controls">
+    <a class="map-btn-nav" href="#map-section">🗺️ Карта мест рождения</a>
+    <button id="btn-hyp" title="Показать или скрыть гипотетические ветви (5–8 поколения)">Скрыть гипотезы</button>
+    <button onclick="setZoom(0.72)">72%</button>
+    <button onclick="setZoom(0.85)">85%</button>
+    <button onclick="setZoom(1)" class="active" id="z100">100%</button>
+  </div>
+</header>
+
+<div class="canvas-wrap">
+  <div id="tree-root"></div>
+</div>
+
+<section class="map-section" id="map-section">
+  <div class="map-card">
+    <div class="map-head">
+      <div>
+        <h2>🗺️ Карта мест рождения прямых предков (подложка Google Карты)</h2>
+        <div class="map-scales" style="margin-top:5px;">
+          <span class="scale-bar"><b>Отцовская линия:</b> 1915 <span class="grad-green"></span> ~1763</span>
+          <span class="scale-bar"><b>Материнская линия:</b> 1950 <span class="grad-red"></span> ~1873</span>
+          <span>Цвет метки = самый старший предок в пункте</span>
+        </div>
+      </div>
+      <div class="map-links">
+        <a href="ancestors-map.kml" download="ancestors-map.kml">⬇ Скачать KML для Google Мои карты</a>
+        <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener">Открыть Google Мои карты ↗</a>
+      </div>
+    </div>
+    <div id="birth-map"></div>
+  </div>
+</section>
+
+<script>
+const GM = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const YA = id => 'https://yandex.ru/archive/catalog/' + id;
+
+// Только прямые предки (без братьев и сестёр).
+// status: 'root' | 'ok' (подтверждено) | 'fam' (семейные сведения) | 'hyp' (вероятная линия / гипотеза)
+const TREE = {
+  gen: 1, role: 'Я', name: 'Максим Евгеньевич Болонов', status: 'root',
+  dates: '', places: [], docs: [],
+  father: {
+    gen: 2, role: 'Отец', name: 'Евгений Павлович Болонов', status: 'fam',
+    dates: 'род. 28.12.1946',
+    places: [{ label: 'Москва', q: 'Москва' }],
+    docs: [],
+    father: {
+      gen: 3, role: 'Дед (отц.)', name: 'Павел Васильевич Болонов', status: 'ok',
+      dates: '18 (31).12.1915',
+      places: [{ label: 'Москва (Покровская община)', q: 'Покровская община сестер милосердия Москва' }],
+      docs: [
+        { label: 'рожд. 1915 (1)', url: YA('40ed921d-9e2c-45f3-80d7-d16b22b5ab0e/77') },
+        { label: 'рожд. (2)', url: YA('127e2ab0-caa8-4f5a-966a-fef7c7a41c8e/76') },
+        { label: 'наградной 1944', url: 'https://podvignaroda.ru/?#id=36193065&tab=navDetailManAward' }
+      ],
+      father: {
+        gen: 4, role: 'Прадед', name: 'Василий Григорьевич Болонов', status: 'ok',
+        dates: 'ок. 1887 – 1942',
+        places: [{ label: 'д. Добрынино (Владимирский у.)', q: 'деревня Добрынино Собинский район Владимирская область' }],
+        docs: [
+          { label: 'брак 1906 (1)', url: YA('324e2142-4148-4a13-811b-0f6ca896017e/397') },
+          { label: 'брак (2)', url: YA('ffc1ecc2-ab28-49e1-b47b-34c38cdfe24f/286') },
+          { label: 'рожд. Павла', url: YA('40ed921d-9e2c-45f3-80d7-d16b22b5ab0e/77') },
+          { label: 'книги РГБ', url: 'https://search.rsl.ru/' }
+        ],
+        father: {
+          gen: 5, role: 'Прапрадед', name: 'Григорий Абрамович (Авраамович) Болонов', status: 'hyp',
+          dates: 'упом. 1898–1907',
+          places: [{ label: 'д. Добрынино (Владимирский у.)', q: 'деревня Добрынино Собинский район Владимирская область' }],
+          docs: [
+            { label: 'крёстн. 1907 (1)', url: YA('15ea2523-a537-41da-917c-aca5428c3243/69') },
+            { label: '1907 (2)', url: YA('3f47d627-dac0-4fbd-825c-ce28d9deee7a/66') },
+            { label: 'крёстн. 1898', url: YA('b0198863-29e1-4209-be7a-0e496bb5670a/36') }
+          ]
+        },
+        mother: {
+          gen: 5, role: 'Прапрабаб.', name: 'Параскева Ивановна Болонова', status: 'hyp',
+          dates: 'упом. 1898',
+          places: [{ label: 'д. Добрынино (Владимирский у.)', q: 'деревня Добрынино Собинский район Владимирская область' }],
+          docs: [
+            { label: 'крёстн. 1898', url: YA('b0198863-29e1-4209-be7a-0e496bb5670a/36') },
+            { label: 'крёстн. 1910 (вер.)', url: YA('18bc7f96-3509-4003-9bf3-09e2a1aaa9f1/237') }
+          ]
+        }
+      },
+      mother: {
+        gen: 4, role: 'Прабабушка', name: 'Матрёна Ильинична Болонова (Тинятова / Тенятова)', status: 'ok',
+        dates: 'ок. 1886 (брак 09.04.1906 ст.ст.)',
+        places: [{ label: 'с. Симаково (Гороховецкий у.)', q: 'село Симаково Верхнеландеховский район Ивановская область' }],
+        docs: [
+          { label: 'брак 1906 (1)', url: YA('324e2142-4148-4a13-811b-0f6ca896017e/397') },
+          { label: 'брак (2)', url: YA('ffc1ecc2-ab28-49e1-b47b-34c38cdfe24f/286') },
+          { label: 'испов. 1901 (вер.)', url: YA('a15deb07-abcc-4fa8-909f-72729415aeef/89') }
+        ],
+        father: {
+          gen: 5, role: 'Прапрадед', name: 'Илья Николаевич Тенятов (Тинятов)', status: 'hyp',
+          dates: 'ок. 1859 (упом. 1897–1900)',
+          places: [{ label: 'с. Симаково (Гороховецкий у.)', q: 'село Симаково Верхнеландеховский район Ивановская область' }],
+          docs: [
+            { label: 'испов. 1899', url: YA('99cf680e-8d9a-4bdf-9c36-f1ed16566b09/22') },
+            { label: 'сын 1897', url: YA('10469e13-e06c-45b1-8139-37a8caf5a727/170') },
+            { label: 'сын 1900', url: YA('d1b1b9bb-1309-4a63-a93f-b4cecb9b0602/6') }
+          ]
+        },
+        mother: {
+          gen: 5, role: 'Прапрабаб.', name: 'Анна Исидоровна (Сидоровна) Тенятова', status: 'hyp',
+          dates: 'упом. 1897–1907',
+          places: [{ label: 'с. Симаково (Гороховецкий у.)', q: 'село Симаково Верхнеландеховский район Ивановская область' }],
+          docs: [
+            { label: 'крёстн. 1907', url: YA('3f47d627-dac0-4fbd-825c-ce28d9deee7a/66') },
+            { label: 'сын 1897', url: YA('10469e13-e06c-45b1-8139-37a8caf5a727/170') },
+            { label: 'сын 1900', url: YA('d1b1b9bb-1309-4a63-a93f-b4cecb9b0602/6') }
+          ]
+        }
+      }
+    },
+    mother: {
+      gen: 3, role: 'Бабушка (отц.)', name: 'Надежда Георгиевна Болонова (ур. Романова)', status: 'ok',
+      dates: '1921 – 2009',
+      places: [{ label: 'Москва (пох. Родниковское кл.)', q: 'Родниковское кладбище Раменский район Московская область' }],
+      docs: [
+        { label: 'захоронение', url: 'https://xn----7sbb6acutmle6l.xn--p1ai/' }
+      ],
+      father: {
+        gen: 4, role: 'Прадед', name: 'Георгий (Егор) Ермолаевич Романов', status: 'ok',
+        dates: 'ок. 1880 / 14.04.1881 ст.ст.',
+        places: [{ label: 'с. Бисерово (Бронницкий у.)', q: 'село Бисерово Раменский район Московская область' }],
+        docs: [
+          { label: 'рожд. 1881 (вер.)', url: YA('bac6cff8-a5b2-401b-87d6-bd908b7ae9de/126') },
+          { label: 'обыск Москва', url: YA('e5c145f0-8cd8-4c9b-90bc-e7da3278a743/40') },
+          { label: 'дети 1904', url: YA('5426f2c0-05a7-4ae3-ae6e-51f43d1ff7ba/6') },
+          { label: '1915', url: YA('eaca299e-8d3f-402d-b013-f9306f282d31/93') }
+        ],
+        father: {
+          gen: 5, role: 'Прапрадед', name: 'Ермолай Романов', status: 'hyp',
+          dates: 'ок. 1849 – февр. 1907',
+          places: [{ label: 'с. Бисерово (Бронницкий у.)', q: 'село Бисерово Раменский район Московская область' }],
+          docs: [
+            { label: 'испов. 1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/234') },
+            { label: 'рожд. Георгия', url: YA('bac6cff8-a5b2-401b-87d6-bd908b7ae9de/126') },
+            { label: 'смерть 1907', url: YA('7ded77fc-8330-41a1-ac10-da1c71be89b0/537') }
+          ],
+          father: {
+            gen: 6, role: '6-е покол.', name: 'Роман Емельянов', status: 'hyp',
+            dates: 'упом. 1843–1881',
+            places: [{ label: 'с. Бисерово (Бронницкий у.)', q: 'село Бисерово Раменский район Московская область' }],
+            docs: [
+              { label: 'испов. 1851', url: YA('52eee526-883a-49cd-94b9-5e93c105ebef/244') },
+              { label: '1852', url: YA('7d945827-4a63-41a9-a1c2-935b0e865eb2/99') },
+              { label: '1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/234') },
+              { label: '1862', url: YA('9ca94b3d-d0eb-4b87-8d3d-3b561efd37b8/258') }
+            ]
+          },
+          mother: {
+            gen: 6, role: '6-е покол.', name: 'Евдокия (Авдотья) Семёновна', status: 'hyp',
+            dates: 'упом. 1836–1862',
+            places: [{ label: 'с. Бисерово (Бронницкий у.)', q: 'село Бисерово Раменский район Московская область' }],
+            docs: [
+              { label: 'испов. 1852', url: YA('7d945827-4a63-41a9-a1c2-935b0e865eb2/99') },
+              { label: '1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/234') },
+              { label: '1862', url: YA('9ca94b3d-d0eb-4b87-8d3d-3b561efd37b8/258') }
+            ]
+          }
+        },
+        mother: {
+          gen: 5, role: 'Прапрабаб.', name: 'Пелагея Антоновна', status: 'hyp',
+          dates: 'упом. 1881–1891',
+          places: [{ label: 'с. Бисерово (Бронницкий у.)', q: 'село Бисерово Раменский район Московская область' }],
+          docs: [
+            { label: 'рожд. Георгия 1881', url: YA('bac6cff8-a5b2-401b-87d6-bd908b7ae9de/126') },
+            { label: 'рожд. Петра 1891', url: YA('8d7d6e3f-119b-4fe3-ba38-3a74f47e020b/405') }
+          ]
+        }
+      },
+      mother: {
+        gen: 4, role: 'Прабабушка', name: 'Анастасия Никифоровна Романова (ур. Холдина / Халдина)', status: 'ok',
+        dates: 'ок. 1885 / 19.12.1883 ст.ст.',
+        places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+        docs: [
+          { label: 'рожд. 1883 (1)', url: YA('9390a578-9740-40a5-9371-0221eae526ee/179') },
+          { label: 'рожд. (2)', url: YA('93763dab-61d8-464d-84fd-0be0fc50f334/388') },
+          { label: 'крёстн. 1901', url: YA('92a6eab3-bfa7-4f00-a020-e267ad48190b/263') }
+        ],
+        father: {
+          gen: 5, role: 'Прапрадед', name: 'Никифор Васильевич Халдин (Холдин)', status: 'hyp',
+          dates: '21.05.1863 ст.ст. – сент. 1911',
+          places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+          docs: [
+            { label: 'рожд. 1863', url: YA('2b0a6594-64bf-4e83-84c0-2e797195cfb3/166') },
+            { label: 'брак 1882 (1)', url: YA('9390a578-9740-40a5-9371-0221eae526ee/186') },
+            { label: 'брак (2)', url: YA('87f4b2ff-66c3-4548-8cc4-953656bfc036/498') },
+            { label: 'смерть 1911', url: YA('034ae796-cd03-4b39-acfe-4d920cf4cc47/411') }
+          ],
+          father: {
+            gen: 6, role: '6-е покол.', name: 'Василий Константинович Халдин', status: 'hyp',
+            dates: 'род. 1835',
+            places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+            docs: [
+              { label: 'рожд. 1835', url: YA('1ca19571-d788-44fd-9428-ffcfb277333f/740') },
+              { label: 'брак 1856 (1)', url: YA('840783a4-08d2-484e-b393-d3ea2ed05418/30') },
+              { label: 'брак (2)', url: YA('44c0e0b7-55e7-44bb-910f-fe0dc4ca6d72/475') },
+              { label: 'испов. 1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/861') }
+            ],
+            father: {
+              gen: 7, role: '7-е покол.', name: 'Константин Борисов', status: 'hyp',
+              dates: 'род. ок. 1795',
+              places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+              docs: [
+                { label: 'ревизия 1816', url: YA('5dba0c86-ead4-428e-b2db-06e858fd2491/256') },
+                { label: 'испов. 1820', url: YA('885d7cf2-3428-4903-8145-1a77f6ac5e20/1356') },
+                { label: '1852', url: YA('7d945827-4a63-41a9-a1c2-935b0e865eb2/958') },
+                { label: '1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/861') }
+              ],
+              mother: {
+                gen: 8, role: '8-е покол.', name: 'Анисья Васильевна', status: 'hyp',
+                dates: 'род. ок. 1763',
+                places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+                docs: [
+                  { label: 'ревизия 1816', url: YA('5dba0c86-ead4-428e-b2db-06e858fd2491/256') },
+                  { label: 'испов. 1820', url: YA('885d7cf2-3428-4903-8145-1a77f6ac5e20/1356') }
+                ]
+              }
+            },
+            mother: {
+              gen: 7, role: '7-е покол.', name: 'Устинья Степановна', status: 'hyp',
+              dates: 'род. ок. 1796',
+              places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+              docs: [
+                { label: 'ревизия 1816', url: YA('5dba0c86-ead4-428e-b2db-06e858fd2491/256') },
+                { label: 'испов. 1852', url: YA('7d945827-4a63-41a9-a1c2-935b0e865eb2/958') },
+                { label: '1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/861') }
+              ]
+            }
+          },
+          mother: {
+            gen: 6, role: '6-е покол.', name: 'Агрипина Феофановна', status: 'hyp',
+            dates: 'род. ок. 1836',
+            places: [{ label: 'д. Бояркино (Бронницкий у.)', q: 'деревня Бояркино Раменский район Московская область' }],
+            docs: [
+              { label: 'испов. 1842', url: YA('3febbc4a-929e-487d-971e-ecb51c441f31/190') },
+              { label: 'брак 1856', url: YA('840783a4-08d2-484e-b393-d3ea2ed05418/30') },
+              { label: 'испов. 1858', url: YA('8775dc71-247c-4701-bd54-2f6f1a61b65f/861') }
+            ],
+            father: {
+              gen: 7, role: '7-е покол.', name: 'Феофан Алексеев', status: 'hyp',
+              dates: 'упом. 1842–1858',
+              places: [{ label: 'д. Бояркино (Бронницкий у.)', q: 'деревня Бояркино Раменский район Московская область' }],
+              docs: [
+                { label: 'испов. 1842', url: YA('3febbc4a-929e-487d-971e-ecb51c441f31/190') },
+                { label: '1852', url: YA('7d945827-4a63-41a9-a1c2-935b0e865eb2/969') },
+                { label: 'брак дочери 1856', url: YA('840783a4-08d2-484e-b393-d3ea2ed05418/30') }
+              ]
+            },
+            mother: {
+              gen: 7, role: '7-е покол.', name: 'Мария Борисовна', status: 'hyp',
+              dates: 'упом. 1842–1852',
+              places: [{ label: 'д. Бояркино (Бронницкий у.)', q: 'деревня Бояркино Раменский район Московская область' }],
+              docs: [
+                { label: 'испов. 1842', url: YA('3febbc4a-929e-487d-971e-ecb51c441f31/190') },
+                { label: '1852', url: YA('7d945827-4a63-41a9-a1c2-935b0e865eb2/969') }
+              ]
+            }
+          }
+        },
+        mother: {
+          gen: 5, role: 'Прапрабаб.', name: 'Мария Илларионовна Халдина (ур. Грязнова)', status: 'hyp',
+          dates: 'род. ок. 1862',
+          places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+          docs: [
+            { label: 'брак 1882 (1)', url: YA('9390a578-9740-40a5-9371-0221eae526ee/186') },
+            { label: 'брак (2)', url: YA('87f4b2ff-66c3-4548-8cc4-953656bfc036/498') },
+            { label: 'упом. 1900', url: YA('4702fc58-9fbc-4678-8bf1-2b58341b96fb/256') }
+          ],
+          father: {
+            gen: 6, role: '6-е покол.', name: 'Илларион Алексеевич Грязнов', status: 'hyp',
+            dates: 'ум. 02.05.1882 ст.ст.',
+            places: [{ label: 'с. Марково (Бронницкий у.)', q: 'село Марково Раменский район Московская область' }],
+            docs: [
+              { label: 'смерть 1882', url: YA('9390a578-9740-40a5-9371-0221eae526ee/208') },
+              { label: 'брак дочери 1882', url: YA('9390a578-9740-40a5-9371-0221eae526ee/186') }
+            ]
+          }
+        }
+      }
+    }
+  },
+  mother: {
+    gen: 2, role: 'Мать', name: 'Галина Семёновна Болонова (ур. Кашаева)', status: 'fam',
+    dates: 'род. 15.06.1950',
+    places: [{ label: 'Москва', q: 'Москва' }],
+    docs: [],
+    father: {
+      gen: 3, role: 'Дед (мат.)', name: 'Семён Семёнович Кашаев', status: 'ok',
+      dates: 'род. 09 (22).04.1916 (вер.)',
+      places: [
+        { label: 'д. Губино (Ашитковская вол.)', q: 'деревня Губино Воскресенский район Московская область' },
+        { label: 'Перово', q: 'Перово Москва' }
+      ],
+      docs: [
+        { label: 'рожд. 1916 (вер.)', url: YA('0c53f70b-b211-4c64-934e-58267a10c8a3/183') },
+        { label: 'обложка 1916', url: YA('0c53f70b-b211-4c64-934e-58267a10c8a3/182') }
+      ],
+      father: {
+        gen: 4, role: 'Прадед', name: 'Семён (Симеон) Герасимович Кашаев', status: 'ok',
+        dates: 'упом. 1913–1916',
+        places: [{ label: 'д. Губино (Бронницкий у.)', q: 'деревня Губино Воскресенский район Московская область' }],
+        docs: [
+          { label: 'рожд. Семёна 1916', url: YA('0c53f70b-b211-4c64-934e-58267a10c8a3/183') },
+          { label: 'рожд. Сергея 1913', url: YA('e9fcbbb4-99cd-4891-b1cb-353367569bf8/132') }
+        ]
+      },
+      mother: {
+        gen: 4, role: 'Прабабушка', name: 'Евдокия (Авдотья) Викуловна Кашаева (ур. Киселёва)', status: 'ok',
+        dates: 'упом. 1913–1916',
+        places: [{ label: 'д. Губино (Бронницкий у.)', q: 'деревня Губино Воскресенский район Московская область' }],
+        docs: [
+          { label: 'рожд. Семёна 1916', url: YA('0c53f70b-b211-4c64-934e-58267a10c8a3/183') },
+          { label: 'рожд. Сергея 1913', url: YA('e9fcbbb4-99cd-4891-b1cb-353367569bf8/132') },
+          { label: 'см. Сергея 1913', url: YA('0c53f70b-b211-4c64-934e-58267a10c8a3/34') }
+        ]
+      }
+    },
+    mother: {
+      gen: 3, role: 'Бабушка (мат.)', name: 'Антонина Ивановна Кашаева (ур. Митина)', status: 'ok',
+      dates: 'род. 10.04.1925',
+      places: [
+        { label: 'д. Филинская (Егорьевский у.)', q: 'деревня Филинская Шатурский район Московская область' },
+        { label: 'Перово', q: 'Перово Москва' }
+      ],
+      docs: [
+        { label: 'рожд. 1925', url: YA('dfcddd41-1544-4852-b871-104e06e1ffd6/162') },
+        { label: 'оборот акта', url: YA('dfcddd41-1544-4852-b871-104e06e1ffd6/163') }
+      ],
+      father: {
+        gen: 4, role: 'Прадед', name: 'Иван Николаевич Митин', status: 'ok',
+        dates: '1901 / 05.01.1902 ст.ст. (вер.)',
+        places: [{ label: 'д. Филинская (Егорьевский у.)', q: 'деревня Филинская Шатурский район Московская область' }],
+        docs: [
+          { label: 'рожд. 1902 (вер.)', url: YA('70560c39-74b4-4b90-a813-18c0e831ab9d/360') },
+          { label: 'крёстн. 1914', url: YA('f47a50ca-51ce-496f-b20d-edb6c6132192/425') },
+          { label: 'рожд. Антонины', url: YA('dfcddd41-1544-4852-b871-104e06e1ffd6/162') }
+        ],
+        father: {
+          gen: 5, role: 'Прапрадед', name: 'Николай Фёдорович Федотов / Митин', status: 'hyp',
+          dates: 'род. ок. 1873 (брак 1895)',
+          places: [{ label: 'д. Филинская (Егорьевский у.)', q: 'деревня Филинская Шатурский район Московская область' }],
+          docs: [
+            { label: 'брак 1895', url: YA('d169c2d9-9725-4f07-aa51-8a464eba817a/427') },
+            { label: 'рожд. Ивана 1902', url: YA('70560c39-74b4-4b90-a813-18c0e831ab9d/360') },
+            { label: 'упом. 1906', url: YA('c06f34c2-f4b9-4ab3-a7aa-38accfae0112/344') }
+          ]
+        },
+        mother: {
+          gen: 5, role: 'Прапрабаб.', name: 'Евфросиния Петровна (ур. Осташкова)', status: 'hyp',
+          dates: 'род. ок. 1877 (брак 1895)',
+          places: [{ label: 'д. Микшева (Егорьевский у.)', q: 'деревня Микшеево Шатурский район Московская область' }],
+          docs: [
+            { label: 'брак 1895', url: YA('d169c2d9-9725-4f07-aa51-8a464eba817a/427') },
+            { label: 'рожд. Ивана 1902', url: YA('70560c39-74b4-4b90-a813-18c0e831ab9d/360') }
+          ]
+        }
+      },
+      mother: {
+        gen: 4, role: 'Прабабушка', name: 'Татьяна Григорьевна Митина (ур. Крылова)', status: 'ok',
+        dates: '1900 / 06.01.1901 ст.ст. (вер.)',
+        places: [{ label: 'д. Савинская (Егорьевский у.)', q: 'деревня Савинская Шатурский район Московская область' }],
+        docs: [
+          { label: 'рожд. 1901 (вер.)', url: YA('a8d19773-7669-4cfd-bd93-bf82d01515d6/223') },
+          { label: 'рожд. Антонины', url: YA('dfcddd41-1544-4852-b871-104e06e1ffd6/162') }
+        ],
+        father: {
+          gen: 5, role: 'Прапрадед', name: 'Григорий Алексеевич Крылов', status: 'hyp',
+          dates: 'род. ок. 1877 (брак 1896)',
+          places: [{ label: 'д. Савинская (Егорьевский у.)', q: 'деревня Савинская Шатурский район Московская область' }],
+          docs: [
+            { label: 'брак 1896', url: YA('41904417-2098-4288-80ec-45438a83d456/34') },
+            { label: 'рожд. Татьяны 1901', url: YA('a8d19773-7669-4cfd-bd93-bf82d01515d6/223') }
+          ]
+        },
+        mother: {
+          gen: 5, role: 'Прапрабаб.', name: 'Вера Сергеевна Крылова (ур. Маришонкина?)', status: 'hyp',
+          dates: 'род. ок. 1874 (брак 1896)',
+          places: [{ label: 'с. Телема (Егорьевский у.)', q: 'село Телема Шатурский район Московская область' }],
+          docs: [
+            { label: 'брак 1896', url: YA('41904417-2098-4288-80ec-45438a83d456/34') },
+            { label: 'рожд. Татьяны 1901', url: YA('a8d19773-7669-4cfd-bd93-bf82d01515d6/223') }
+          ]
+        }
+      }
+    }
+  }
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderNode(person) {
+  const wrap = document.createElement('div');
+  wrap.className = 'node';
+
+  const card = document.createElement('div');
+  card.className = 'card ' + person.status;
+
+  const badge = person.status === 'hyp' ? '<span class="badge hyp">гипотеза</span>' : '';
+  const datesHtml = person.dates ? `<div class="dates">${esc(person.dates)}</div>` : '';
+
+  let placeHtml = '';
+  if (person.places && person.places.length) {
+    const links = person.places.map(pl =>
+      `<a href="${GM(pl.q)}" target="_blank" rel="noopener" title="Открыть на Google Картах">📍 ${esc(pl.label)}</a>`
+    ).join(', ');
+    placeHtml = `<div class="place">${links}</div>`;
+  }
+
+  let docsHtml = '';
+  if (person.docs && person.docs.length) {
+    const links = person.docs.map(d =>
+      `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)}</a>`
+    ).join(', ');
+    docsHtml = `<div class="docs">${links}</div>`;
+  }
+
+  card.innerHTML = `
+    <div class="meta-top"><span>Пок. ${person.gen} · ${esc(person.role)}</span>${badge}</div>
+    <div class="name">${esc(person.name)}</div>
+    ${datesHtml}
+    ${placeHtml}
+    ${docsHtml}
+  `;
+  wrap.appendChild(card);
+
+  const kids = [];
+  if (person.father) kids.push(person.father);
+  if (person.mother) kids.push(person.mother);
+
+  if (kids.length) {
+    const parentsEl = document.createElement('div');
+    parentsEl.className = 'parents';
+    if (kids.every(k => k.status === 'hyp')) parentsEl.classList.add('all-hyp');
+    for (const k of kids) {
+      const br = document.createElement('div');
+      br.className = 'branch' + (k.status === 'hyp' ? ' is-hyp' : '');
+      br.appendChild(renderNode(k));
+      parentsEl.appendChild(br);
+    }
+    wrap.appendChild(parentsEl);
+  }
+  return wrap;
+}
+
+const rootEl = document.getElementById('tree-root');
+rootEl.appendChild(renderNode(TREE));
+
+function setZoom(z) {
+  rootEl.style.transform = `scale(${z})`;
+  document.querySelectorAll('.controls button').forEach(b => {
+    if (b.id !== 'btn-hyp') b.classList.remove('active');
+  });
+  event.target.classList.add('active');
+}
+
+const btnHyp = document.getElementById('btn-hyp');
+btnHyp.addEventListener('click', () => {
+  const hidden = document.body.classList.toggle('hide-hyp');
+  btnHyp.textContent = hidden ? 'Показать гипотезы' : 'Скрыть гипотезы';
+  btnHyp.classList.toggle('active', hidden);
+});
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function initBirthMap() {
+  if (typeof L === 'undefined') {
+    document.getElementById('birth-map').innerHTML =
+      '<div style="padding:20px;font-size:13px;color:#555;">Для отображения интерактивной подложки Google Карт нужен доступ в интернет. Вы можете скачать <a href="ancestors-map.kml" download>ancestors-map.kml</a> и импортировать его в <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener">Google Мои карты</a>.</div>';
+    return;
+  }
+
+  function lerpHex(c1, c2, t) {
+    t = Math.max(0, Math.min(1, t));
+    const p = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const [r1,g1,b1] = p(c1), [r2,g2,b2] = p(c2);
+    const r = Math.round(r1 + (r2 - r1) * t);
+    const g = Math.round(g1 + (g2 - g1) * t);
+    const b = Math.round(b1 + (b2 - b1) * t);
+    return '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('');
+  }
+
+  // Градация по возрасту (чем раньше год рождения, тем темнее цвет)
+  function pinColor(side, oldestYear) {
+    if (side === 'pat') {
+      // Отцовская: 1946 (светло-зелёный) -> 1763 (тёмно-зелёный)
+      const t = (1946 - oldestYear) / (1946 - 1763);
+      return lerpHex('#a5d6a7', '#0a3d14', t);
+    } else {
+      // Материнская: 1950 (розовый) -> 1873 (тёмно-красный)
+      const t = (1950 - oldestYear) / (1950 - 1873);
+      return lerpHex('#f48fb1', '#6e0014', t);
+    }
+  }
+
+  const PLACES = [
+    // Отцовская линия (зелёная)
+    { side: 'pat', name: 'Москва (отцовская ветвь)', lat: 55.7418, lng: 37.6746, oldest: 1915,
+      people: ['Павел Васильевич Болонов (18/31.12.1915)', 'Надежда Георгиевна Болонова / Романова (1921, предп.)', 'Евгений Павлович Болонов (28.12.1946)'] },
+    { side: 'pat', name: 'д. Добрынино (Собинский р-н, Владимирская обл.)', lat: 56.16145, lng: 39.99502, oldest: 1860,
+      people: ['Григорий Абрамович Болонов и Параскева Ивановна (~1860, гип.)', 'Василий Григорьевич Болонов (ок. 1887)'] },
+    { side: 'pat', name: 'с. Симаково (Верхнеландеховский р-н, Ивановская обл.)', lat: 56.872767, lng: 42.766248, oldest: 1859,
+      people: ['Илья Николаевич Тенятов (~1859, гип.) и Анна Исидоровна', 'Матрёна Ильинична Тинятова / Тенятова (ок. 1886)'] },
+    { side: 'pat', name: 'с. Бисерово (Раменский г.о., Московская обл.)', lat: 55.5121, lng: 38.4343, oldest: 1815,
+      people: ['Роман Емельянов и Евдокия Семёновна (~1815, гип.)', 'Ермолай Романов (~1849) и Пелагея Антоновна', 'Георгий (Егор) Ермолаевич Романов (1881)'] },
+    { side: 'pat', name: 'д. Бояркино (Раменский г.о., Московская обл.)', lat: 55.4560, lng: 38.2969, oldest: 1810,
+      people: ['Феофан Алексеев и Мария Борисовна (~1810, гип.)', 'Агрипина Феофановна (~1836)'] },
+    { side: 'pat', name: 'с. Марково (Раменский г.о., Московская обл.)', lat: 55.4576, lng: 38.2348, oldest: 1763,
+      people: ['Анисья Васильевна (~1763, 8-е покол.)', 'Константин Борисов (~1795) и Устинья Степановна (~1796)', 'Василий Константинович Халдин (1835)', 'Илларион Алексеевич Грязнов (ум. 1882)', 'Никифор Васильевич Халдин (1863) и Мария Илларионовна (~1862)', 'Анастасия Никифоровна Холдина / Халдина (1883)'] },
+
+    // Материнская линия (красная)
+    { side: 'mat', name: 'Москва / Перово (материнская ветвь)', lat: 55.7440, lng: 37.7580, oldest: 1950,
+      people: ['Галина Семёновна Болонова / Кашаева (15.06.1950)'] },
+    { side: 'mat', name: 'д. Губино (Воскресенский г.о., Московская обл.)', lat: 55.454167, lng: 38.594444, oldest: 1890,
+      people: ['Семён Герасимович Кашаев и Евдокия Викуловна Киселёва (~1890)', 'Семён Семёнович Кашаев (09/22.04.1916, вер.)'] },
+    { side: 'mat', name: 'д. Савинская (Шатурский г.о., Московская обл.)', lat: 55.371111, lng: 39.992222, oldest: 1877,
+      people: ['Григорий Алексеевич Крылов (~1877, гип.)', 'Татьяна Григорьевна Крылова (1900 / 06.01.1901)'] },
+    { side: 'mat', name: 'д. Микшева (истор. Архангельская вол., ориентир.)', lat: 55.3780, lng: 39.9650, oldest: 1877,
+      people: ['Евфросиния Петровна Осташкова (~1877, гип.)'] },
+    { side: 'mat', name: 'с. Телема / Тельма (Шатурский г.о., Московская обл.)', lat: 55.385278, lng: 39.986389, oldest: 1874,
+      people: ['Вера Сергеевна Крылова / Маришонкина? (~1874, гип.)'] },
+    { side: 'mat', name: 'д. Филинская (Шатурский г.о., Московская обл.)', lat: 55.371389, lng: 39.936111, oldest: 1873,
+      people: ['Николай Фёдорович Федотов / Митин (~1873, гип.)', 'Иван Николаевич Митин (1901 / 05.01.1902)', 'Антонина Ивановна Митина (10.04.1925)'] }
+  ];
+
+  const map = L.map('birth-map', { scrollWheelZoom: true });
+  const googleRoad = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    maxZoom: 19, attribution: '© Google Maps'
+  }).addTo(map);
+  const googleSat = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    maxZoom: 19, attribution: '© Google Satellite'
+  });
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© OpenStreetMap'
+  });
+  L.control.layers({ 'Google Карты': googleRoad, 'Google Спутник': googleSat, 'OpenStreetMap': osm }).addTo(map);
+
+  const bounds = [];
+  PLACES.forEach(pt => {
+    const col = pinColor(pt.side, pt.oldest);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="36" viewBox="0 0 26 36">
+      <path d="M13 1C6.4 1 1 6.4 1 13c0 9 12 22 12 22s12-13 12-22C25 6.4 19.6 1 13 1z" fill="${col}" stroke="#ffffff" stroke-width="2"/>
+      <circle cx="13" cy="13" r="4.5" fill="#ffffff" fill-opacity="0.9"/>
+    </svg>`;
+    const icon = L.divIcon({
+      className: '',
+      html: svg,
+      iconSize: [26, 36],
+      iconAnchor: [13, 35],
+      popupAnchor: [0, -32]
+    });
+    const gmUrl = `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}`;
+    const sideLabel = pt.side === 'pat' ? 'Отцовская линия' : 'Материнская линия';
+    const popupHtml = `
+      <div style="font:12px/1.4 system-ui,sans-serif;max-width:260px;">
+        <div style="font-size:10px;font-weight:700;color:${col};text-transform:uppercase;">${sideLabel} · с ${pt.oldest} г.</div>
+        <div style="font-weight:700;font-size:13px;margin:2px 0 6px;">${pt.name}</div>
+        <ul style="margin:0 0 6px;padding-left:16px;">${pt.people.map(x => `<li>${x}</li>`).join('')}</ul>
+        <a href="${gmUrl}" target="_blank" rel="noopener" style="color:#0f5c57;font-weight:600;">Открыть точку в Google Картах ↗</a>
+      </div>`;
+    const m = L.marker([pt.lat, pt.lng], { icon }).addTo(map).bindPopup(popupHtml);
+    m.bindTooltip(`${pt.name.split(' (')[0]} (${pt.oldest})`, { direction: 'top', offset: [0, -30], className: 'pin-label' });
+    bounds.push([pt.lat, pt.lng]);
+  });
+
+  map.fitBounds(bounds, { padding: [35, 35] });
+})();
+</script>
+</body>
+</html>

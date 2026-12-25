@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>Места рождения прямых предков — Максим Евгеньевич Болонов</name>
+  <description>Отцовская линия: от светло-зелёного (новее) к тёмно-зелёному (старше). Материнская линия: от розового (новее) к тёмно-красному (старше). Цвет определяется по самому старшему предку в населённом пункте.</description>
+
+  <!-- Paternal Green Styles (KML color format: aabbggrr) -->
+  <Style id="pat_1915"><IconStyle><color>ff84c781</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1860"><IconStyle><color>ff3c8e38</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1859"><IconStyle><color>ff3b8c37</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1815"><IconStyle><color>ff24681f</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1810"><IconStyle><color>ff205e1b</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1763"><IconStyle><color>ff143d0a</color><scale>1.25</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+
+  <!-- Maternal Red/Pink Styles (KML color format: aabbggrr) -->
+  <Style id="mat_1950"><IconStyle><color>ffb18ff4</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1890"><IconStyle><color>ff2828c6</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1877"><IconStyle><color>ff1c008e</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1874"><IconStyle><color>ff16007a</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1873"><IconStyle><color>ff14006e</color><scale>1.25</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+
+  <Folder>
+    <name>Отцовская линия (зелёная градация)</name>
+    <Placemark>
+      <name>Москва (отц., с 1915)</name>
+      <styleUrl>#pat_1915</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: 1915</b><br>• Павел Васильевич Болонов (18/31.12.1915)<br>• Надежда Георгиевна Болонова / Романова (1921, предп.)<br>• Евгений Павлович Болонов (28.12.1946)]]></description>
+      <Point><coordinates>37.6746,55.7418,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>д. Добрынино, Собинский р-н (отц., с ~1860)</name>
+      <styleUrl>#pat_1860</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1860 (гип.) / 1887</b><br>• Григорий Абрамович Болонов и Параскева Ивановна (~1860, гип.)<br>• Василий Григорьевич Болонов (ок. 1887)]]></description>
+      <Point><coordinates>39.99502,56.16145,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>с. Симаково, Верхнеландеховский р-н (отц., с ~1859)</name>
+      <styleUrl>#pat_1859</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1859 (гип.) / 1886</b><br>• Илья Николаевич Тенятов (ок. 1859, гип.) и Анна Исидоровна<br>• Матрёна Ильинична Тинятова / Тенятова (ок. 1886)]]></description>
+      <Point><coordinates>42.766248,56.872767,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>с. Бисерово, Раменский г.о. (отц., с ~1815)</name>
+      <styleUrl>#pat_1815</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1815 (гип.)</b><br>• Роман Емельянов и Евдокия Семёновна (~1815, упом. 1836–1881)<br>• Ермолай Романов (ок. 1849) и Пелагея Антоновна<br>• Георгий (Егор) Ермолаевич Романов (1881)]]></description>
+      <Point><coordinates>38.4343,55.5121,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>д. Бояркино, Раменский г.о. (отц., с ~1810)</name>
+      <styleUrl>#pat_1810</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1810 (гип.)</b><br>• Феофан Алексеев и Мария Борисовна (~1810, упом. 1842)<br>• Агрипина Феофановна (ок. 1836)]]></description>
+      <Point><coordinates>38.2969,55.4560,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>с. Марково, Раменский г.о. (отц., с ~1763)</name>
+      <styleUrl>#pat_1763</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1763 (8-е поколение!)</b><br>• Анисья Васильевна (ок. 1763)<br>• Константин Борисов (ок. 1795) и Устинья Степановна (ок. 1796)<br>• Василий Константинович Халдин (1835)<br>• Илларион Алексеевич Грязнов (ум. 1882)<br>• Никифор Васильевич Халдин (1863) и Мария Илларионовна (ок. 1862)<br>• Анастасия Никифоровна Холдина / Халдина (1883)]]></description>
+      <Point><coordinates>38.2348,55.4576,0</coordinates></Point>
+    </Placemark>
+  </Folder>
+
+  <Folder>
+    <name>Материнская линия (красная градация)</name>
+    <Placemark>
+      <name>Москва / Перово (мат., 1950)</name>
+      <styleUrl>#mat_1950</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: 1950</b><br>• Галина Семёновна Болонова / Кашаева (15.06.1950)]]></description>
+      <Point><coordinates>37.7580,55.7440,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>д. Губино, Воскресенский г.о. (мат., с ~1890)</name>
+      <styleUrl>#mat_1890</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1890</b><br>• Семён Герасимович Кашаев и Евдокия Викуловна Киселёва (~1890)<br>• Семён Семёнович Кашаев (09/22.04.1916, вер.)]]></description>
+      <Point><coordinates>38.594444,55.454167,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>д. Савинская, Шатурский г.о. (мат., с ~1877)</name>
+      <styleUrl>#mat_1877</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1877 (гип.)</b><br>• Григорий Алексеевич Крылов (ок. 1877)<br>• Татьяна Григорьевна Крылова (1900 / 06.01.1901)]]></description>
+      <Point><coordinates>39.992222,55.371111,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>д. Микшева, Архангельская вол. (мат., с ~1877)</name>
+      <styleUrl>#mat_1877</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1877 (гип., ориентир. рядом с Тельмой)</b><br>• Евфросиния Петровна Осташкова (ок. 1877)]]></description>
+      <Point><coordinates>39.9650,55.3780,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>с. Телема / Тельма, Шатурский г.о. (мат., с ~1874)</name>
+      <styleUrl>#mat_1874</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1874 (гип.)</b><br>• Вера Сергеевна Крылова / Маришонкина? (ок. 1874)]]></description>
+      <Point><coordinates>39.986389,55.385278,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>д. Филинская, Шатурский г.о. (мат., с ~1873)</name>
+      <styleUrl>#mat_1873</styleUrl>
+      <description><![CDATA[<b>Самый старший предок: ~1873 (гип.)</b><br>• Николай Фёдорович Федотов / Митин (ок. 1873)<br>• Иван Николаевич Митин (1901 / 05.01.1902)<br>• Антонина Ивановна Митина (10.04.1925)]]></description>
+      <Point><coordinates>39.936111,55.371389,0</coordinates></Point>
+    </Placemark>
+  </Folder>
+</Document>
+</kml>
