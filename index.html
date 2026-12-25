@@ -693,7 +693,7 @@ const TREE = {
         mother: {
           gen: 5, role: 'Прапрабаб.', name: 'Евфросиния Петровна (ур. Осташкова)', status: 'hyp',
           dates: 'род. ок. 1877 (брак 1895)',
-          places: [{ label: 'д. Микшева (Егорьевский у.)', q: 'деревня Микшеево Шатурский район Московская область' }],
+          places: [{ label: 'д. Макшеево (Егорьевский у.)', url: 'https://maps.app.goo.gl/cHnPEMcxL8eiKfiG7' }],
           docs: [
             { label: 'брак 1895', url: YA('d169c2d9-9725-4f07-aa51-8a464eba817a/427') },
             { label: 'рожд. Ивана 1902', url: YA('70560c39-74b4-4b90-a813-18c0e831ab9d/360') }
@@ -720,7 +720,7 @@ const TREE = {
         mother: {
           gen: 5, role: 'Прапрабаб.', name: 'Вера Сергеевна Крылова (ур. Маришонкина?)', status: 'hyp',
           dates: 'род. ок. 1874 (брак 1896)',
-          places: [{ label: 'с. Телема (Егорьевский у.)', q: 'село Телема Шатурский район Московская область' }],
+          places: [{ label: 'с. Телема (Егорьевский у.)', url: 'https://maps.app.goo.gl/NUcczgqN7DPRyeNw7' }],
           docs: [
             { label: 'брак 1896', url: YA('41904417-2098-4288-80ec-45438a83d456/34') },
             { label: 'рожд. Татьяны 1901', url: YA('a8d19773-7669-4cfd-bd93-bf82d01515d6/223') }
@@ -748,7 +748,7 @@ function renderNode(person) {
   let placeHtml = '';
   if (person.places && person.places.length) {
     const links = person.places.map(pl =>
-      `<a href="${GM(pl.q)}" target="_blank" rel="noopener" title="Открыть на Google Картах">📍 ${esc(pl.label)}</a>`
+      `<a href="${pl.url ? esc(pl.url) : GM(pl.q)}" target="_blank" rel="noopener" title="Открыть на Google Картах">📍 ${esc(pl.label)}</a>`
     ).join(', ');
     placeHtml = `<div class="place">${links}</div>`;
   }
@@ -861,9 +861,11 @@ btnHyp.addEventListener('click', () => {
       people: ['Семён Герасимович Кашаев и Евдокия Викуловна Киселёва (~1890)', 'Семён Семёнович Кашаев (09/22.04.1916, вер.)'] },
     { side: 'mat', name: 'д. Савинская (Шатурский г.о., Московская обл.)', lat: 55.371111, lng: 39.992222, oldest: 1877,
       people: ['Григорий Алексеевич Крылов (~1877, гип.)', 'Татьяна Григорьевна Крылова (1900 / 06.01.1901)'] },
-    { side: 'mat', name: 'д. Микшева (истор. Архангельская вол., ориентир.)', lat: 55.3780, lng: 39.9650, oldest: 1877,
+    { side: 'mat', name: 'д. Макшеево (Московская обл.)', lat: 55.1296108, lng: 39.0951272, oldest: 1877,
+      gmUrl: 'https://maps.app.goo.gl/cHnPEMcxL8eiKfiG7',
       people: ['Евфросиния Петровна Осташкова (~1877, гип.)'] },
-    { side: 'mat', name: 'с. Телема / Тельма (Шатурский г.о., Московская обл.)', lat: 55.385278, lng: 39.986389, oldest: 1874,
+    { side: 'mat', name: 'с. Телема / Тельма (Шатурский г.о., Московская обл.)', lat: 55.3845762, lng: 39.9865366, oldest: 1874,
+      gmUrl: 'https://maps.app.goo.gl/NUcczgqN7DPRyeNw7',
       people: ['Вера Сергеевна Крылова / Маришонкина? (~1874, гип.)'] },
     { side: 'mat', name: 'д. Филинская (Шатурский г.о., Московская обл.)', lat: 55.371389, lng: 39.936111, oldest: 1873,
       people: ['Николай Фёдорович Федотов / Митин (~1873, гип.)', 'Иван Николаевич Митин (1901 / 05.01.1902)', 'Антонина Ивановна Митина (10.04.1925)'] }
@@ -895,7 +897,7 @@ btnHyp.addEventListener('click', () => {
       iconAnchor: [13, 35],
       popupAnchor: [0, -32]
     });
-    const gmUrl = `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}`;
+    const gmUrl = pt.gmUrl || `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}`;
     const sideLabel = pt.side === 'pat' ? 'Отцовская линия' : 'Материнская линия';
     const popupHtml = `
       <div style="font:12px/1.4 system-ui,sans-serif;max-width:260px;">
