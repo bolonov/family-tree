@@ -5,18 +5,18 @@
   <description>Отцовская линия: от светло-зелёного (новее) к тёмно-зелёному (старше). Материнская линия: от розового (новее) к тёмно-красному (старше). Цвет определяется по самому старшему предку в населённом пункте.</description>
 
   <!-- Paternal Green Styles (KML color format: aabbggrr) -->
-  <Style id="pat_1915"><IconStyle><color>ff84c781</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="pat_1860"><IconStyle><color>ff3c8e38</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="pat_1859"><IconStyle><color>ff3b8c37</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="pat_1815"><IconStyle><color>ff24681f</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="pat_1810"><IconStyle><color>ff205e1b</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1915"><IconStyle><color>ff8ebc8b</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1792"><IconStyle><color>ff2b5523</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1859"><IconStyle><color>ff618d5b</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1815"><IconStyle><color>ff3e6836</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="pat_1810"><IconStyle><color>ff3a6432</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
   <Style id="pat_1763"><IconStyle><color>ff143d0a</color><scale>1.25</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
 
   <!-- Maternal Red/Pink Styles (KML color format: aabbggrr) -->
   <Style id="mat_1950"><IconStyle><color>ffb18ff4</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="mat_1890"><IconStyle><color>ff2828c6</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="mat_1877"><IconStyle><color>ff1c008e</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
-  <Style id="mat_1874"><IconStyle><color>ff16007a</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1890"><IconStyle><color>ff37208c</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1877"><IconStyle><color>ff1c0775</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+  <Style id="mat_1874"><IconStyle><color>ff160270</color><scale>1.15</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
   <Style id="mat_1873"><IconStyle><color>ff14006e</color><scale>1.25</scale><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
 
   <Folder>
@@ -28,9 +28,9 @@
       <Point><coordinates>37.6746,55.7418,0</coordinates></Point>
     </Placemark>
     <Placemark>
-      <name>д. Добрынино, Собинский р-н (отц., с ~1860)</name>
-      <styleUrl>#pat_1860</styleUrl>
-      <description><![CDATA[<b>Самый старший предок: ~1860 (гип.) / 1887</b><br>• Григорий Абрамович Болонов и Параскева Ивановна (~1860, гип.)<br>• Василий Григорьевич Болонов (ок. 1887)]]></description>
+      <name>д. Добрынино, Собинский р-н (отц., ок. 1792)</name>
+      <styleUrl>#pat_1792</styleUrl>
+      <description><![CDATA[<b>Старший предок с известным годом рождения — ок. 1792</b><br>• Максим Петрович (ок. 1792 – 1856)<br>• Абрам Максимович Болонов (15/27.08.1825)<br>• Екатерина Агафоподовна (ок. 1829)<br>• Григорий Абрамович Болонов (17/29.01.1866)<br>• Параскева Ивановна Болонова (жена Григория, вероятная мать Василия)<br>• Василий Григорьевич Болонов (1887)<br><br><i>Для старших поколений указана деревня по ревизии и посемейному списку. Точное место рождения известно не для всех.</i>]]></description>
       <Point><coordinates>39.99502,56.16145,0</coordinates></Point>
     </Placemark>
     <Placemark>
@@ -80,16 +80,16 @@
       <Point><coordinates>39.992222,55.371111,0</coordinates></Point>
     </Placemark>
     <Placemark>
-      <name>д. Микшева, Архангельская вол. (мат., с ~1877)</name>
+      <name>д. Макшеево, Московская обл. (мат., с ~1877)</name>
       <styleUrl>#mat_1877</styleUrl>
-      <description><![CDATA[<b>Самый старший предок: ~1877 (гип., ориентир. рядом с Тельмой)</b><br>• Евфросиния Петровна Осташкова (ок. 1877)]]></description>
-      <Point><coordinates>39.9650,55.3780,0</coordinates></Point>
+      <description><![CDATA[<b>Самый старший предок: ~1877 (гип.)</b><br>• Евфросиния Петровна Осташкова (ок. 1877)]]></description>
+      <Point><coordinates>39.0951272,55.1296108,0</coordinates></Point>
     </Placemark>
     <Placemark>
       <name>с. Телема / Тельма, Шатурский г.о. (мат., с ~1874)</name>
       <styleUrl>#mat_1874</styleUrl>
       <description><![CDATA[<b>Самый старший предок: ~1874 (гип.)</b><br>• Вера Сергеевна Крылова / Маришонкина? (ок. 1874)]]></description>
-      <Point><coordinates>39.986389,55.385278,0</coordinates></Point>
+      <Point><coordinates>39.9865366,55.3845762,0</coordinates></Point>
     </Placemark>
     <Placemark>
       <name>д. Филинская, Шатурский г.о. (мат., с ~1873)</name>
